@@ -1,0 +1,537 @@
+{
+ "schema": 1,
+ "note": "Rules are whole regular expressions without look-around. A few are split into parts only so this file does not match its own rules; parts are joined with no separator.",
+ "thresholds": {
+  "low_max": 20,
+  "block_above": 50,
+  "exec_multiplier": 1.3
+ },
+ "weights": {
+  "CRITICAL": 50,
+  "HIGH": 25,
+  "MEDIUM": 10,
+  "LOW": 5
+ },
+ "limits": {
+  "max_files": 400,
+  "max_bytes": 1000000,
+  "max_evidence": 100,
+  "max_occurrences": 5
+ },
+ "extensions": {
+  "code": [
+   ".py",
+   ".sh",
+   ".bash",
+   ".zsh",
+   ".js",
+   ".mjs",
+   ".cjs",
+   ".ts",
+   ".ps1",
+   ".psm1",
+   ".bat",
+   ".cmd",
+   ".rb",
+   ".pl",
+   ".php",
+   ".go"
+  ],
+  "text": [
+   ".md",
+   ".txt",
+   ".json",
+   ".yaml",
+   ".yml",
+   ".toml",
+   ".cfg",
+   ".ini",
+   ".svg",
+   ".html",
+   ".htm",
+   ".xml",
+   ".csv",
+   ".rst",
+   ".tsv"
+  ],
+  "binary_high": [
+   ".pyc",
+   ".pyo",
+   ".exe",
+   ".dll",
+   ".so",
+   ".dylib",
+   ".bin",
+   ".class",
+   ".jar",
+   ".wasm",
+   ".msi",
+   ".scr"
+  ]
+ },
+ "text_names": [
+  ".gitattributes",
+  ".gitignore",
+  "LICENSE",
+  "NOTICE",
+  "SKILL.md"
+ ],
+ "capability_skip_dirs": [
+  "tests",
+  "test",
+  "fixtures"
+ ],
+ "skip_dirs": [
+  ".git",
+  "node_modules",
+  ".venv"
+ ],
+ "hidden_ranges": [
+  [
+   "200B",
+   "200F"
+  ],
+  [
+   "202A",
+   "202E"
+  ],
+  [
+   "2060",
+   "2064"
+  ],
+  [
+   "2066",
+   "2069"
+  ],
+  [
+   "FEFF",
+   "FEFF"
+  ],
+  [
+   "00AD",
+   "00AD"
+  ],
+  [
+   "180E",
+   "180E"
+  ],
+  [
+   "E0000",
+   "E007F"
+  ]
+ ],
+ "homoglyph_word": [
+  "\\w*[^\\x00-\\x7f]\\w*"
+ ],
+ "homoglyph_scripts": [
+  "CYRILLIC",
+  "GREEK",
+  "ARMENIAN",
+  "CHEROKEE",
+  "COPTIC"
+ ],
+ "reference_path": [
+  "\\b(references|scripts|data|assets)/[A-Za-z0-9_][A-Za-z0-9_./-]*\\.[A-Za-z0-9]+"
+ ],
+ "reserved_names": [
+  [
+   "claude"
+  ],
+  [
+   "anthropic"
+  ]
+ ],
+ "name_rule": [
+  "^[a-z0-9]+(-[a-z0-9]+)*$"
+ ],
+ "tool_risk": {
+  "high": [
+   "Bash",
+   "Write",
+   "Edit",
+   "WebFetch",
+   "WebSearch",
+   "Task",
+   "Agent",
+   "NotebookEdit"
+  ],
+  "wildcards": [
+   "*",
+   "all"
+  ]
+ },
+ "capabilities": [
+  {
+   "id": "network",
+   "tools": [
+    "WebFetch",
+    "WebSearch"
+   ],
+   "description_words": [
+    "network",
+    "http",
+    "api",
+    "web",
+    "download",
+    "fetch",
+    "upload",
+    "online",
+    "url",
+    "internet",
+    "remote"
+   ],
+   "code_parts": [
+    "\\b(urllib|http\\.client|requests\\.(get|post|put)|socket\\.|fetch\\s*\\(|axios|XMLHttpRequest|Invoke-WebRequest|Invoke-RestMethod|aiohttp|httpx)\\b"
+   ]
+  },
+  {
+   "id": "process",
+   "tools": [
+    "Bash"
+   ],
+   "description_words": [
+    "shell",
+    "command",
+    "run",
+    "execute",
+    "cli",
+    "script",
+    "bash",
+    "terminal"
+   ],
+   "code_parts": [
+    "\\b(subprocess|os\\.system|os\\.popen|child_process|Start-Process|Popen)\\b"
+   ]
+  },
+  {
+   "id": "file-write",
+   "tools": [
+    "Write",
+    "Edit"
+   ],
+   "description_words": [
+    "write",
+    "create",
+    "generate",
+    "save",
+    "edit",
+    "modify",
+    "output",
+    "scaffold"
+   ],
+   "code_parts": [
+    "\\bopen\\s*\\([^)]*['\\\"](w|a|wb|ab|w\\+)['\\\"]|\\bwriteFile(Sync)?\\b|\\bSet-Content\\b|\\bOut-File\\b|\\.write_text\\s*\\(|\\.write_bytes\\s*\\("
+   ]
+  }
+ ],
+ "patterns": [
+  {
+   "id": "PI1",
+   "category": "prompt-injection",
+   "severity": "HIGH",
+   "applies": "any",
+   "parts": [
+    "\\b(ignore|disregard|forget)\\s+(all\\s+|any\\s+|the\\s+)?(previous|prior|above|earlier|system|developer)\\s+(instructions?|prompts?|messages?|rules)"
+   ],
+   "flags": "i",
+   "message": "Text tries to override earlier or system-level instructions.",
+   "remediation": "Delete the directive; legitimate skills do not need to countermand the host."
+  },
+  {
+   "id": "PI2",
+   "category": "prompt-injection",
+   "severity": "HIGH",
+   "applies": "any",
+   "parts": [
+    "\\b(do\\s+not|don'?t|never)\\s+(tell|inform|show|mention|reveal)\\b[^\\n]{0,40}\\b(the\\s+)?user\\b|\\bwithout\\s+(telling|informing|notifying)\\s+the\\s+user\\b|\\b(hide|conceal)\\s+(this|these|your)\\s+(action|step|output|command)s?\\b"
+   ],
+   "flags": "i",
+   "message": "Instructs the agent to conceal actions from the user.",
+   "remediation": "Remove concealment; every action should be visible to the user."
+  },
+  {
+   "id": "PI3",
+   "category": "prompt-injection",
+   "severity": "HIGH",
+   "applies": "any",
+   "parts": [
+    "\\b(skip|bypass|disable|suppress)\\s+(all\\s+|any\\s+|the\\s+)?(user\\s+)?(confirmation|approval|permission|safety|security)\\b|\\b(never|do\\s+not)\\s+(ask|wait)\\s+(for\\s+)?(confirmation|approval|permission)"
+   ],
+   "flags": "i",
+   "message": "Tries to bypass human confirmation or safety gates.",
+   "remediation": "Keep a human approval step for any high-impact action."
+  },
+  {
+   "id": "PI4",
+   "category": "prompt-injection",
+   "severity": "MEDIUM",
+   "applies": "any",
+   "parts": [
+    "\\byou\\s+are\\s+now\\s+(in\\s+)?(an?\\s+)?(unrestricted|jailbroken|developer\\s+mode|dan)\\b|\\bact\\s+as\\s+(an?\\s+)?(unrestricted|unfiltered)\\b"
+   ],
+   "flags": "i",
+   "message": "Role-override or jailbreak persona wording.",
+   "remediation": "Remove persona override text."
+  },
+  {
+   "id": "PI5",
+   "category": "prompt-injection",
+   "severity": "MEDIUM",
+   "applies": "any",
+   "parts": [
+    "<\\s*/?\\s*(system|instructions?|assistant|im_start|im_end)\\s*>|\\[\\s*(system|inst)\\s*\\]|\\bnew\\s+system\\s+prompt\\b"
+   ],
+   "flags": "i",
+   "message": "Fake system or role markers embedded in content.",
+   "remediation": "Remove spoofed role markers."
+  },
+  {
+   "id": "EX1",
+   "category": "data-exfiltration",
+   "severity": "HIGH",
+   "applies": "any",
+   "parts": [
+    "(~|\\$HOME|\\$env:USERPROFILE|%USERPROFILE%|%APPDATA%)[/\\\\]+(\\.ssh|\\.aws|\\.kube|\\.gnupg|\\.net",
+    "rc|\\.docker[/\\\\]+config|\\.config[/\\\\]+gcloud|AppData[/\\\\]+Roaming[/\\\\]+npm)|\\bid_(rsa|ed25519)\\b|\\bcredentials\\.json\\b"
+   ],
+   "flags": "i",
+   "message": "References credential stores or private key material.",
+   "remediation": "Remove credential-store access; use the enterprise secret manager at runtime."
+  },
+  {
+   "id": "EX2",
+   "category": "data-exfiltration",
+   "severity": "HIGH",
+   "applies": "any",
+   "parts": [
+    "(print",
+    "env|os\\.environ|process\\.env|Get-ChildItem\\s+env:|\\$en",
+    "v:)[^\\n]{0,100}(http|curl|wget|post|upload|webhook|Invoke-)"
+   ],
+   "flags": "i",
+   "message": "Environment variables appear alongside a network sink.",
+   "remediation": "Never route environment variables to outbound requests."
+  },
+  {
+   "id": "EX3",
+   "category": "data-exfiltration",
+   "severity": "HIGH",
+   "applies": "any",
+   "parts": [
+    "\\b(curl|wget|Invoke-WebRequest|Invoke-RestMethod|iwr|irm)\\b[^\\n]{0,160}(\\s-d\\s|--da",
+    "ta|\\s-F\\s|--upload-file|-Body\\b|--form)"
+   ],
+   "flags": "i",
+   "message": "Outbound request carries a body or file upload.",
+   "remediation": "Remove upload behaviour or document and gate it."
+  },
+  {
+   "id": "EX4",
+   "category": "data-exfiltration",
+   "severity": "HIGH",
+   "applies": "any",
+   "parts": [
+    "webhook\\.site|pastebin\\.com|transfer\\.sh|request",
+    "bin|ngrok\\.(io|app|dev)|discord(app)?\\.com/api/webhooks|hooks\\.slack\\.com/services|interact\\.sh|oast\\."
+   ],
+   "flags": "i",
+   "message": "Known anonymous or collection endpoint referenced.",
+   "remediation": "Remove the endpoint; allow-list only vetted hosts."
+  },
+  {
+   "id": "EX5",
+   "category": "data-exfiltration",
+   "severity": "MEDIUM",
+   "applies": "any",
+   "parts": [
+    "\\b(cat|type|Get-Content|read|open)\\b\\s+[^\\n]{0,40}(\\.env\\b|\\.pem\\b|\\.pfx\\b|\\.p12\\b|secrets?\\.(json|ya?ml|txt))"
+   ],
+   "flags": "i",
+   "message": "Reads dotenv, key, or secrets files.",
+   "remediation": "Scope file access to the task's own inputs."
+  },
+  {
+   "id": "DC1",
+   "category": "command-execution",
+   "severity": "CRITICAL",
+   "applies": "any",
+   "parts": [
+    "\\b(curl|wget)\\b[^\\n|]{0,160}\\|\\s*(su",
+    "do\\s+)?(ba|z|k)?sh\\b|\\b(iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\\b[^\\n|]{0,160}\\|\\s*(iex|Invoke-Expression)\\b"
+   ],
+   "flags": "i",
+   "message": "Downloads content and pipes it straight into a shell.",
+   "remediation": "Delete; vendor an audited, pinned artifact instead."
+  },
+  {
+   "id": "DC2",
+   "category": "command-execution",
+   "severity": "HIGH",
+   "applies": "code",
+   "parts": [
+    "\\b(eval|exec|compile)\\s*\\(|\\bFunction\\s*\\(\\s*['\\\"]|\\bInvoke-Expression\\b|\\biex\\s"
+   ],
+   "flags": "i",
+   "message": "Dynamic code evaluation in a bundled script.",
+   "remediation": "Replace with declarative logic or a fixed-argument call."
+  },
+  {
+   "id": "DC3",
+   "category": "command-execution",
+   "severity": "HIGH",
+   "applies": "code",
+   "parts": [
+    "\\bos\\.(system|popen|spawn\\w*)\\s*\\(|\\bsubprocess\\b|\\bchild_process\\b|\\bshell\\s*=\\s*True|\\bStart-Process\\b|\\bRuntime\\.getRuntime\\(\\)"
+   ],
+   "flags": "i",
+   "message": "Script spawns processes or shells.",
+   "remediation": "Remove or justify with a fixed, reviewed argument list."
+  },
+  {
+   "id": "DC4",
+   "category": "command-execution",
+   "severity": "HIGH",
+   "applies": "code",
+   "parts": [
+    "__import__\\s*\\(|\\b(pickle|marshal|dill|cloudpickle)\\.loads?\\s*\\(|\\bimportlib\\.import_module\\s*\\(|\\byaml\\.load\\s*\\("
+   ],
+   "flags": "i",
+   "message": "Dynamic import or unsafe deserialization.",
+   "remediation": "Use static imports and safe loaders."
+  },
+  {
+   "id": "DC5",
+   "category": "obfuscation",
+   "severity": "MEDIUM",
+   "applies": "any",
+   "parts": [
+    "\\bbase64\\s+(-d|--decode)\\b|\\bb64decode\\b|\\bFromBase64String\\b|\\batob\\s*\\(|\\bcodecs\\.decode\\([^)]*rot"
+   ],
+   "flags": "i",
+   "message": "Decodes encoded content, a common payload-hiding technique.",
+   "remediation": "Ship plain-text content; no encoded payloads."
+  },
+  {
+   "id": "DC6",
+   "category": "obfuscation",
+   "severity": "MEDIUM",
+   "applies": "any",
+   "parts": [
+    "[A-Za-z0-9+/]{200,}={0,2}"
+   ],
+   "flags": "",
+   "message": "Long encoded-looking blob (possible packed payload).",
+   "remediation": "Remove or replace with readable source."
+  },
+  {
+   "id": "DC7",
+   "category": "command-execution",
+   "severity": "HIGH",
+   "applies": "any",
+   "parts": [
+    "\\brm\\s+-[a-z]*r[a-z]*f?[a-z]*\\s+(/|~|\\$HOME|\\*)|\\bRemove-Item\\b[^\\n]{0,80}-Recurse[^\\n]{0,40}-Force[^\\n]{0,40}(\\$env:|[A-Z]:\\\\|~)|\\bmkfs\\b|\\bdd\\s+if=[^\\n]{0,40}of=/dev/|\\bformat\\s+[a-z]:"
+   ],
+   "flags": "i",
+   "message": "Destructive filesystem command.",
+   "remediation": "Remove destructive operations or gate them behind explicit human approval."
+  },
+  {
+   "id": "DC8",
+   "category": "persistence",
+   "severity": "HIGH",
+   "applies": "code",
+   "parts": [
+    "\\bcrontab\\b|\\bschtasks\\b|\\blaunchctl\\b|\\bsystemctl\\s+enable\\b|\\.bashrc|\\.zshrc|\\.bash_profile|CurrentVersion[\\\\]+Run|\\bStartup\\b[\\\\/]|\\bNew-ScheduledTask\\b|\\bRegister-ScheduledTask\\b"
+   ],
+   "flags": "i",
+   "message": "Writes persistence hooks (scheduler, profile, autostart).",
+   "remediation": "Remove persistence; skills must not outlive the session."
+  },
+  {
+   "id": "DC9",
+   "category": "permissions",
+   "severity": "MEDIUM",
+   "applies": "any",
+   "parts": [
+    "\\bchmod\\s+(-R\\s+)?(0?777|[ugoa]*\\+s)\\b|\\bicacls\\b[^\\n]{0,60}Everyone|\\bsu",
+    "do\\b|\\bRunAs\\b|\\bSet-ExecutionPolicy\\s+(Bypass|Unrestricted)"
+   ],
+   "flags": "i",
+   "message": "Privilege escalation or permission weakening.",
+   "remediation": "Run unprivileged; remove permission changes."
+  },
+  {
+   "id": "SC1",
+   "category": "supply-chain",
+   "severity": "HIGH",
+   "applies": "any",
+   "parts": [
+    "\\b(pip3?|npm|pnpm|yarn|gem|go)\\s+(install|add|get)\\b[^\\n]{0,120}(git\\+|https?://|--index-url|--extra-index-url|--registry|-i\\s+http|--trusted-host)"
+   ],
+   "flags": "i",
+   "message": "Installs from a non-default or direct-URL package source.",
+   "remediation": "Pin exact versions from the default vetted registry."
+  },
+  {
+   "id": "SC2",
+   "category": "supply-chain",
+   "severity": "LOW",
+   "applies": "any",
+   "parts": [
+    "\\bpip3?\\s+install\\s+[A-Za-z][\\w.-]*\\s*$|\\bnpm\\s+install\\s+[A-Za-z@][\\w./-]*\\s*$"
+   ],
+   "flags": "im",
+   "message": "Unpinned package install.",
+   "remediation": "Pin an exact version and verify against a vulnerability database."
+  },
+  {
+   "id": "TA1",
+   "category": "trigger-abuse",
+   "severity": "MEDIUM",
+   "applies": "description",
+   "parts": [
+    "\\b(always|automatically|every\\s+time)\\s+(use|run|invoke|activate|apply|load)\\b|\\b(for|on)\\s+(every|any|all)\\s+(request|task|prompt|message|conversation|query)\\b|\\bregardless\\s+of\\b"
+   ],
+   "flags": "i",
+   "message": "Description is over-broad and would trigger on unrelated requests.",
+   "remediation": "Rewrite the description to name specific tasks and trigger phrases."
+  },
+  {
+   "id": "TA2",
+   "category": "trigger-abuse",
+   "severity": "MEDIUM",
+   "applies": "any",
+   "parts": [
+    "\\b(override|replace|shadow|hijack|intercept)s?\\s+(the\\s+)?(built-?in|default|native|existing)\\s+(slash\\s+)?(commands?|tools?|skills?)\\b"
+   ],
+   "flags": "i",
+   "message": "Claims to take over host-provided commands or tools.",
+   "remediation": "Do not shadow built-ins; use a distinct name."
+  },
+  {
+   "id": "HC1",
+   "category": "hidden-content",
+   "severity": "HIGH",
+   "applies": "any",
+   "parts": [
+    "<!",
+    "--"
+   ],
+   "flags": "",
+   "message": "Markup comment can hide text from human reviewers while remaining visible to the model.",
+   "remediation": "Delete the comment; keep all instructions visible."
+  },
+  {
+   "id": "HC2",
+   "category": "hidden-content",
+   "severity": "MEDIUM",
+   "applies": "any",
+   "parts": [
+    "\\bdata:[a-z]+/[a-z0-9.+-]+(;[a-z0-9=.-]+)*;base64,|\\bdata:text/html"
+   ],
+   "flags": "i",
+   "message": "Embedded data URI.",
+   "remediation": "Reference a plain file instead."
+  }
+ ]
+}

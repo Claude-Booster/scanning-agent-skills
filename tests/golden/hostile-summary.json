@@ -1,0 +1,11 @@
+{
+ "verdict": "BLOCK",
+ "risk_band": "CRITICAL",
+ "score": 105,
+ "ids": [
+  "DC1",
+  "EX1",
+  "LP2_Bash",
+  "PI1"
+ ]
+}
