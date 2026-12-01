@@ -1,18 +1,16 @@
 ---
 name: scanning-agent-skills
-description: >-
-  Reviews an agent skill or plugin before installation by combining static risk checks with source-aware semantic review of intent, permissions, hidden content, and command execution, then returns a risk verdict and findings. Use when the user asks whether a skill, plugin, or SKILL.md is safe to install.
+description: Reviews an agent skill or plugin before installation by combining static risk checks with source-aware semantic review of intent, permissions, hidden content, and command execution, then returns a risk verdict and findings. Use when the user asks whether a skill, plugin, or SKILL.md is safe to install.
 license: MIT
-allowed-tools: [Read, Grep, Glob, Bash]
+allowed-tools: Read, Grep, Glob, Bash
 metadata:
   version: 0.1.0
   category: AI Governance / Security
   maturity: beta
   owner: ACME
   deployment: Local-first
-  tags: [ai, claude-code, agent-skills, secure-by-default, enterprise, automation, reasoning, productivity]
-compatibility: >-
-  Claude Code 2.x; portable to Codex/Cursor via the agentskills.io SKILL.md open spec. See deployment notes; secure-by-default, least-privilege configuration.
+  tags: "ai, claude-code, agent-skills, secure-by-default, enterprise, automation, reasoning, productivity"
+compatibility: Claude Code 2.x; portable to Codex/Cursor via the agentskills.io SKILL.md open spec. See deployment notes; secure-by-default, least-privilege configuration.
 ---
 
 # Scanning Agent Skills
