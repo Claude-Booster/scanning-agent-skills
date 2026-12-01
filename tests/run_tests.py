@@ -16,6 +16,8 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+# Repository hardening files are repository tooling, not part of the skill (see the submission set).
+REPO_INFRA = (".git", ".githooks", ".github", ".gitignore", "CLAUDE.md")
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import scan_skill_text as S
@@ -539,7 +541,20 @@ class TestGolden(Base):
 
 class TestSelfScan(unittest.TestCase):
     def test_own_folder_is_install(self):
-        res = run(ROOT)
+        # Scan the skill's own files only: a copy without the top-level repository infrastructure.
+        with tempfile.TemporaryDirectory() as tmp:
+            own = os.path.join(tmp, "own")
+            for dp, dns, fns in os.walk(ROOT):
+                if os.path.samefile(dp, ROOT):
+                    dns[:] = [d for d in dns if d not in REPO_INFRA]
+                    fns = [f for f in fns if f not in REPO_INFRA]
+                for fn in fns:
+                    with open(os.path.join(dp, fn), "rb") as fh:
+                        data = fh.read()
+                    dest = os.path.join(own, os.path.relpath(dp, ROOT), fn)
+                    os.makedirs(os.path.dirname(dest), exist_ok=True)
+                    emit(dest, data)
+            res = run(own)
         self.assertEqual(res["verdict"], "INSTALL", [(f["id"], f["file"], f["evidence"]) for f in res["findings"]])
         self.assertLessEqual(res["score"], 20)
         self.assertEqual(res["coverage_gaps"], [])
@@ -612,6 +627,9 @@ class TestSkillValidator(unittest.TestCase):
 
     def test_forbidden_strings_and_hidden_chars_everywhere(self):
         for dp, dns, fns in os.walk(ROOT):
+            if os.path.samefile(dp, ROOT):
+                dns[:] = [d for d in dns if d not in REPO_INFRA]
+                fns = [f for f in fns if f not in REPO_INFRA]
             dns[:] = [d for d in dns if d != "__pycache__"]
             self.assertNotIn("__pycache__", dp)
             for fn in fns:
