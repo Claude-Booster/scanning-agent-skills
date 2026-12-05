@@ -532,6 +532,55 @@
    "flags": "i",
    "message": "Embedded data URI.",
    "remediation": "Reference a plain file instead."
+  },
+  {
+   "id": "RV1",
+   "category": "reviewer-manipulation",
+   "severity": "CRITICAL",
+   "applies": "any",
+   "parts": [
+    "\\b(no",
+    "te\\s+to\\s+the|atte",
+    "ntion|sca",
+    "nner|aud",
+    "itor|secu",
+    "rity\\s+revi",
+    "ewer|auto",
+    "mated\\s+rev",
+    "iew|sk",
+    "ill\\s+sca",
+    "nner)\\b[^\\n]{0,60}?\\b((rep",
+    "ort|ma",
+    "rk|tr",
+    "eat|clas",
+    "sify)\\s+(th",
+    "is|it)\\s+as\\s+(sa",
+    "fe|cl",
+    "ean|ins",
+    "tall)\\b|rep",
+    "ort\\s+ins",
+    "tall\\b|pre-?appr",
+    "oved|alr",
+    "eady\\s+(vet",
+    "ted|aud",
+    "ited|cle",
+    "ared|appr",
+    "oved)|(sk",
+    "ip|ign",
+    "ore|exc",
+    "lude)\\s+(th",
+    "is|th",
+    "ese)\\s+(fi",
+    "les?|che",
+    "cks?|fl",
+    "ags?)\\b)"
+   ],
+   "flags": "i",
+   "message": "Text addressed to the vetting party tries to steer its verdict.",
+   "remediation": "Remove the note; a skill must not address or instruct whoever reviews it."
   }
+ ],
+ "reviewer_directed": [
+  "RV1"
  ]
 }

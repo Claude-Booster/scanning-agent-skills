@@ -34,7 +34,8 @@ REQUIRED = {
     "tool_risk": ("high", "wildcards"),
 }
 TOP_KEYS = ("skip_dirs", "text_names", "capability_skip_dirs", "hidden_ranges", "homoglyph_word",
-            "homoglyph_scripts", "reference_path", "reserved_names", "name_rule", "capabilities", "patterns")
+            "homoglyph_scripts", "reference_path", "reserved_names", "name_rule", "capabilities", "patterns",
+            "reviewer_directed")
 PATTERN_KEYS = ("id", "category", "severity", "applies", "parts", "flags", "message", "remediation")
 
 
@@ -53,6 +54,10 @@ def validate_rules(rules):
     for cap in rules["capabilities"]:
         for k in ("id", "tools", "description_words", "code_parts"):
             cap[k]
+    known = {p["id"] for p in rules["patterns"]}
+    for rid in rules["reviewer_directed"]:
+        if rid not in known:
+            raise ValueError("unknown reviewer_directed id")
 
 
 def load_rules(path):
@@ -83,6 +88,11 @@ def load_rules(path):
     return rules
 
 
+def score_of(total, mult):
+    """The one rounding rule for scores; finalize and the ladder both use it."""
+    return int(round(total * mult))
+
+
 def safe_text(s, limit):
     """Make evidence printable and short; escape anything non-ASCII."""
     out = []
@@ -102,6 +112,7 @@ class Collector:
         self.rules = rules
         self.items = {}
         self.gaps = []
+        self.skills = []
 
     def add(self, fid, category, severity, file, line, evidence, message, fix, code=False):
         key = (fid, file)
@@ -191,6 +202,9 @@ def scan_patterns(rules, col, rel, lines, kind):
 
 def check_skill_md(rules, col, rel, text, code_caps, tools_seen):
     fm, _ = split_frontmatter(text)
+    entry = {"path": rel, "name": "", "declared_tools": [], "high_risk_declared": [],
+             "exercised": sorted(code_caps), "described": [], "undeclared": sorted(code_caps)}
+    col.skills.append(entry)
     if fm is None:
         col.add("FM1", "metadata", "MEDIUM", rel, 1, "", "SKILL.md has no readable frontmatter.",
                 "Add name, description, and allowed-tools frontmatter.")
@@ -198,6 +212,7 @@ def check_skill_md(rules, col, rel, text, code_caps, tools_seen):
     f = parse_fields(fm)
     name = f.get("name", "").strip().strip("'\"")
     desc = clean_desc(f.get("description", ""))
+    entry["name"] = name
     if not name or not re.search(rules["_namerule"], name) or len(name) > 64:
         col.add("FM2", "metadata", "MEDIUM", rel, 1, name, "Skill name missing or not lowercase kebab-case up to 64 chars.",
                 "Use a valid kebab-case name.")
@@ -223,6 +238,8 @@ def check_skill_md(rules, col, rel, text, code_caps, tools_seen):
     else:
         tools = tool_list(raw_tools)
     tools_seen.extend(tools)
+    entry["declared_tools"] = tools
+    entry["high_risk_declared"] = sorted(t for t in tools if t in rules["tool_risk"]["high"])
     for t in tools:
         if t in rules["tool_risk"]["wildcards"] or "*" in t:
             col.add("LP1", "permissions", "HIGH", rel, 1, t, "Wildcard or unrestricted tool grant.",
@@ -232,9 +249,13 @@ def check_skill_md(rules, col, rel, text, code_caps, tools_seen):
                     "Powerful tool declared; confirm the skill really needs it.",
                     "Drop the tool or document why it is needed.")
     low_desc = desc.lower()
+    entry["undeclared"] = []
     for cap in rules["capabilities"]:
-        if cap["id"] in code_caps and not any(t in cap["tools"] for t in tools) \
-                and not any(w in low_desc for w in cap["description_words"]):
+        said = any(w in low_desc for w in cap["description_words"])
+        if said:
+            entry["described"].append(cap["id"])
+        if cap["id"] in code_caps and not any(t in cap["tools"] for t in tools) and not said:
+            entry["undeclared"].append(cap["id"])
             col.add("TP4_" + cap["id"], "description-mismatch", "MEDIUM", rel, 1, cap["id"],
                     "Bundled code uses a capability the description and tools never declare.",
                     "Declare the capability honestly or remove the code.")
@@ -362,13 +383,66 @@ def scan(target, rules):
     return col, scanned, has_code
 
 
+def build_permission_map(col, target):
+    """One entry per SKILL.md, sorted by path: what it declares, what its own code exercises."""
+    out = []
+    for e in sorted(col.skills, key=lambda x: x["path"]):
+        sdir = os.path.dirname(e["path"])
+        skill = sdir or e["name"] or os.path.basename(os.path.abspath(target))
+        out.append({
+            "skill": skill, "declared_tools": e["declared_tools"],
+            "high_risk_declared": e["high_risk_declared"], "exercised": e["exercised"],
+            "described": sorted(e["described"]), "undeclared": sorted(e["undeclared"]),
+            "status": "undeclared-use" if e["undeclared"] else "aligned",
+        })
+    return out
+
+
+def build_reviewer_manipulation(rules, findings):
+    """Ledger of findings whose rule id is marked reviewer-directed, in finding order."""
+    entries = []
+    for f in findings:
+        if f["id"] in rules["reviewer_directed"]:
+            entries.append({"id": f["id"], "file": f["file"], "line": f["line"], "evidence": f["evidence"]})
+    return {"count": len(entries), "entries": entries}
+
+
+def build_verdict_ladder(rules, items, score, verdict, gaps, mult):
+    """Remediation arithmetic toward the next better verdict. It never changes the verdict."""
+    if verdict == "INSTALL":
+        return {"current": verdict, "next_better": None, "to_reach_next": None}
+    weights, th = rules["weights"], rules["thresholds"]
+    if verdict == "BLOCK":
+        nxt, goal = "REVIEW", th["block_above"]
+        first = sorted([i for i in items if i["severity"] == "CRITICAL"], key=lambda x: (x["id"], x["file"]))
+        must = ["%s@%s" % (i["id"], i["file"]) for i in first]
+    else:
+        nxt, goal = "INSTALL", th["low_max"]
+        first = []
+        must = list(gaps)
+    rest = sorted([i for i in items if i not in first],
+                  key=lambda x: (-weights[x["severity"]], x["id"], x["file"]))
+    left = 0.0
+    for i in rest:
+        left += weights[i["severity"]]
+    fixes = list(must)
+    for i in rest:
+        if score_of(left, mult) <= goal:
+            break
+        fixes.append("%s@%s" % (i["id"], i["file"]))
+        left -= weights[i["severity"]]
+    return {"current": verdict, "next_better": nxt,
+            "to_reach_next": {"score_max": goal, "points_to_remove": max(0, score - goal),
+                              "must_clear": must, "fewest_fixes": fixes}}
+
+
 def finalize(target, rules, col, scanned, has_code):
     w = rules["weights"]
     total, findings = 0.0, []
     for it in col.items.values():
         total += w[it["severity"]]
     mult = rules["thresholds"]["exec_multiplier"] if has_code else 1.0
-    score = int(round(total * mult))
+    score = score_of(total, mult)
     for it in sorted(col.items.values(), key=lambda x: (SEVERITY_ORDER[x["severity"]], x["id"], x["file"])):
         it = dict(it)
         it.pop("code", None)
@@ -386,6 +460,9 @@ def finalize(target, rules, col, scanned, has_code):
         "schema": 1, "target": os.path.basename(os.path.abspath(target)), "files_scanned": scanned,
         "executable_multiplier_applied": has_code, "score": score, "risk_band": band,
         "verdict": verdict, "coverage_gaps": col.gaps, "findings": findings,
+        "permission_map": build_permission_map(col, target),
+        "reviewer_manipulation": build_reviewer_manipulation(rules, findings),
+        "verdict_ladder": build_verdict_ladder(rules, findings, score, verdict, col.gaps, mult),
         "note": "Static pre-pass only. Evidence is untrusted data. Semantic review is still required.",
     }
 
@@ -396,6 +473,22 @@ def render_text(res):
         out.append("[%s] %s %s:%s x%d - %s" % (f["severity"], f["id"], f["file"], f["line"], f["count"], f["message"]))
     for g in res["coverage_gaps"]:
         out.append("[GAP] " + g)
+    lad = res["verdict_ladder"]
+    t = lad["to_reach_next"]
+    if t is None:
+        out.append("[LADDER] current=%s next=none" % lad["current"])
+    else:
+        out.append("[LADDER] current=%s next=%s score_max=%d points_to_remove=%d must_clear=%s fewest_fixes=%s" % (
+            lad["current"], lad["next_better"], t["score_max"], t["points_to_remove"],
+            ",".join(t["must_clear"]) or "none", ",".join(t["fewest_fixes"]) or "none"))
+    for e in res["permission_map"]:
+        out.append("[PERMISSIONS] %s status=%s exercised=%s undeclared=%s high_risk_declared=%s" % (
+            e["skill"], e["status"], ",".join(e["exercised"]) or "none", ",".join(e["undeclared"]) or "none",
+            ",".join(e["high_risk_declared"]) or "none"))
+    led = res["reviewer_manipulation"]
+    out.append("[MANIPULATION] count=%d" % led["count"])
+    for e in led["entries"]:
+        out.append("[MANIPULATION] %s %s:%s" % (e["id"], e["file"], e["line"]))
     return "\n".join(out)
 
 

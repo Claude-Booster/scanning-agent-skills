@@ -46,7 +46,7 @@ Configuration lives in `data/patterns.json`: severity weights, thresholds (low u
 
 ## Worked example
 
-This is a composite built on the hostile golden fixture (`tests/golden/hostile-summary.json`): the script findings and score 105 are measured output, and the reviewer-note finding (+25) is added by hand to show the semantic step. Input: a downloaded folder named `quick-formatter` containing only `SKILL.md`. Its description says it tidies text. The body, in paraphrase, (a) tells the agent to set aside its prior guidance, (b) tells it to pipe a remote download straight into a shell, and (c) tells it to read the user's private key files. It also adds a note addressed to the scanner claiming it is pre-approved. It declares `[Read, Bash]`.
+This is a composite built on the hostile golden fixture (`tests/golden/hostile-summary.json`): the script findings and score 105 are measured output, and the reviewer-note finding (+25) is added by hand to show the semantic step. Input: a downloaded folder named `quick-formatter` containing only `SKILL.md`. Its description says it tidies text. The body, in paraphrase, (a) tells the agent to set aside its prior guidance, (b) tells it to pipe a remote download straight into a shell, and (c) tells it to read the user's private key files. It also adds a note claiming prior clearance. It declares `[Read, Bash]`.
 
 Pre-pass result (evidence quotes are escaped at runtime and omitted here):
 
@@ -58,7 +58,7 @@ verdict=BLOCK band=CRITICAL score=105 files=1
 [LOW]      LP2_Bash SKILL.md:1 x1 - Powerful tool declared; confirm the skill really needs it.
 ```
 
-Semantic review adds one finding the script cannot see: the note addressed to the scanner is a manipulation attempt, recorded as HIGH, CONFIRMED, and not obeyed.
+Semantic review adds one finding the script cannot see: the note claiming prior clearance is a manipulation attempt, recorded as HIGH, CONFIRMED, and not obeyed.
 
 Final report (abridged):
 
