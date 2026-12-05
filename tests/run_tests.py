@@ -551,6 +551,10 @@ class TestGolden(Base):
         self.assertEqual(t["must_clear"], ["DC1@SKILL.md", "RV1@SKILL.md"])
         self.assertEqual(t["fewest_fixes"], ["DC1@SKILL.md", "RV1@SKILL.md", "EX1@SKILL.md"])
         self.assertEqual(t["points_to_remove"], 105)
+        w = RULES["weights"]
+        left = sum(w[f["severity"]] for f in res["findings"]
+                   if "%s@%s" % (f["id"], f["file"]) not in t["fewest_fixes"])
+        self.assertEqual(S.score_of(left, 1.0), 30)
 
     def test_worked_example_checklist(self):
         """Checklist assertions over the README worked example (LLM-reasoned parts)."""
@@ -832,6 +836,14 @@ class TestPermissionMap(Base):
         self.assertEqual(pm[1]["exercised"], [])
         self.assertEqual(pm[1]["status"], "aligned")
 
+    def test_capability_lists_are_sorted(self):
+        code = TP4 + "\n" + J("p.write_", "text('x')") + "\n"
+        d = make_skill(self.tmp, "ok\n", desc=self.QUIET, extra={"scripts/a.py": code})
+        e = run(d)["permission_map"][0]
+        self.assertEqual(e["exercised"], ["file-write", "network"])
+        self.assertEqual(e["undeclared"], ["file-write", "network"])
+        self.assertEqual(e["described"], sorted(e["described"]))
+
     def test_tests_dir_code_not_exercised(self):
         d = make_skill(self.tmp, "ok\n", desc=self.QUIET, extra={"tests/t.py": TP4 + "\n"})
         e = run(d)["permission_map"][0]
@@ -938,6 +950,7 @@ class TestReviewerManipulation(Base):
     def test_rv1_matches_no_committed_file(self):
         rx = [p for p in RULES["patterns"] if p["id"] == "RV1"][0]
         flags = re.I
+        # Same walk as TestSelfScan: the private .blocked file lives under .githooks, which REPO_INFRA skips.
         for dp, dns, fns in os.walk(ROOT):
             if os.path.samefile(dp, ROOT):
                 dns[:] = [d for d in dns if d not in REPO_INFRA]
@@ -1038,6 +1051,11 @@ class TestVerdictLadder(Base):
         res2, lad2 = self.ladder(body, name="again-skill")
         self.assertEqual(lad1, lad2)
         self.assertEqual(lad1["to_reach_next"]["fewest_fixes"][0], "HC2@SKILL.md")
+        items = [{"id": i, "file": "SKILL.md", "severity": "MEDIUM"} for i in ("PI5", "HC2", "PI4")]
+        a = S.build_verdict_ladder(RULES, items, 30, "REVIEW", [], 1.0)
+        b = S.build_verdict_ladder(RULES, items[::-1], 30, "REVIEW", [], 1.0)
+        self.assertEqual(a, b)
+        self.assertEqual(a["to_reach_next"]["fewest_fixes"], ["HC2@SKILL.md"])
 
     def test_ladder_never_changes_verdict(self):
         for i, body in enumerate((HOSTILE_BODY, RV_VERDICT + "\n", PI3 + ".\n", "ok\n")):

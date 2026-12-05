@@ -392,7 +392,7 @@ def build_permission_map(col, target):
         out.append({
             "skill": skill, "declared_tools": e["declared_tools"],
             "high_risk_declared": e["high_risk_declared"], "exercised": e["exercised"],
-            "described": e["described"], "undeclared": e["undeclared"],
+            "described": sorted(e["described"]), "undeclared": sorted(e["undeclared"]),
             "status": "undeclared-use" if e["undeclared"] else "aligned",
         })
     return out
