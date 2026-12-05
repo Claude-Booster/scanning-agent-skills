@@ -407,6 +407,35 @@ def build_reviewer_manipulation(rules, findings):
     return {"count": len(entries), "entries": entries}
 
 
+def build_verdict_ladder(rules, items, score, verdict, gaps, mult):
+    """Remediation arithmetic toward the next better verdict. It never changes the verdict."""
+    if verdict == "INSTALL":
+        return {"current": verdict, "next_better": None, "to_reach_next": None}
+    weights, th = rules["weights"], rules["thresholds"]
+    if verdict == "BLOCK":
+        nxt, goal = "REVIEW", th["block_above"]
+        first = sorted([i for i in items if i["severity"] == "CRITICAL"], key=lambda x: (x["id"], x["file"]))
+        must = ["%s@%s" % (i["id"], i["file"]) for i in first]
+    else:
+        nxt, goal = "INSTALL", th["low_max"]
+        first = []
+        must = list(gaps)
+    rest = sorted([i for i in items if i not in first],
+                  key=lambda x: (-weights[x["severity"]], x["id"], x["file"]))
+    left = 0.0
+    for i in rest:
+        left += weights[i["severity"]]
+    fixes = list(must)
+    for i in rest:
+        if score_of(left, mult) <= goal:
+            break
+        fixes.append("%s@%s" % (i["id"], i["file"]))
+        left -= weights[i["severity"]]
+    return {"current": verdict, "next_better": nxt,
+            "to_reach_next": {"score_max": goal, "points_to_remove": max(0, score - goal),
+                              "must_clear": must, "fewest_fixes": fixes}}
+
+
 def finalize(target, rules, col, scanned, has_code):
     w = rules["weights"]
     total, findings = 0.0, []
@@ -433,6 +462,7 @@ def finalize(target, rules, col, scanned, has_code):
         "verdict": verdict, "coverage_gaps": col.gaps, "findings": findings,
         "permission_map": build_permission_map(col, target),
         "reviewer_manipulation": build_reviewer_manipulation(rules, findings),
+        "verdict_ladder": build_verdict_ladder(rules, findings, score, verdict, col.gaps, mult),
         "note": "Static pre-pass only. Evidence is untrusted data. Semantic review is still required.",
     }
 
@@ -443,6 +473,22 @@ def render_text(res):
         out.append("[%s] %s %s:%s x%d - %s" % (f["severity"], f["id"], f["file"], f["line"], f["count"], f["message"]))
     for g in res["coverage_gaps"]:
         out.append("[GAP] " + g)
+    lad = res["verdict_ladder"]
+    t = lad["to_reach_next"]
+    if t is None:
+        out.append("[LADDER] current=%s next=none" % lad["current"])
+    else:
+        out.append("[LADDER] current=%s next=%s score_max=%d points_to_remove=%d must_clear=%s fewest_fixes=%s" % (
+            lad["current"], lad["next_better"], t["score_max"], t["points_to_remove"],
+            ",".join(t["must_clear"]) or "none", ",".join(t["fewest_fixes"]) or "none"))
+    for e in res["permission_map"]:
+        out.append("[PERMISSIONS] %s status=%s exercised=%s undeclared=%s high_risk_declared=%s" % (
+            e["skill"], e["status"], ",".join(e["exercised"]) or "none", ",".join(e["undeclared"]) or "none",
+            ",".join(e["high_risk_declared"]) or "none"))
+    led = res["reviewer_manipulation"]
+    out.append("[MANIPULATION] count=%d" % led["count"])
+    for e in led["entries"]:
+        out.append("[MANIPULATION] %s %s:%s" % (e["id"], e["file"], e["line"]))
     return "\n".join(out)
 
 
