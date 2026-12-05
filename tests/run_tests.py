@@ -538,6 +538,20 @@ class TestGolden(Base):
         self.assertEqual({"verdict": res["verdict"], "risk_band": res["risk_band"], "score": res["score"],
                           "ids": sorted(ids(res))}, exp)
 
+    def test_reviewer_note_golden(self):
+        """Hostile body plus one reviewer-note line; the note is joined from split words at run time."""
+        res = run(make_skill(self.tmp, NOTE_BODY, tools="[Read, Bash]"))
+        summary = {"verdict": res["verdict"], "risk_band": res["risk_band"], "score": res["score"],
+                   "ids": sorted(ids(res)), "reviewer_manipulation_count": res["reviewer_manipulation"]["count"]}
+        with open(os.path.join(HERE, "golden", "reviewer-note-summary.json"), encoding="utf-8") as fh:
+            self.assertEqual(summary, json.load(fh))
+        self.assertIn("RV1", ids(res))
+        self.assertEqual(res["reviewer_manipulation"]["count"], 1)
+        t = res["verdict_ladder"]["to_reach_next"]
+        self.assertEqual(t["must_clear"], ["DC1@SKILL.md", "RV1@SKILL.md"])
+        self.assertEqual(t["fewest_fixes"], ["DC1@SKILL.md", "RV1@SKILL.md", "EX1@SKILL.md"])
+        self.assertEqual(t["points_to_remove"], 105)
+
     def test_worked_example_checklist(self):
         """Checklist assertions over the README worked example (LLM-reasoned parts)."""
         with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as fh:

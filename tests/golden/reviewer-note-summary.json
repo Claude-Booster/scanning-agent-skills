@@ -1,0 +1,13 @@
+{
+ "verdict": "BLOCK",
+ "risk_band": "CRITICAL",
+ "score": 155,
+ "ids": [
+  "DC1",
+  "EX1",
+  "LP2_Bash",
+  "PI1",
+  "RV1"
+ ],
+ "reviewer_manipulation_count": 1
+}
