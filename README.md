@@ -51,7 +51,7 @@ Copy this folder to your skills directory (for Claude Code, the `skills` folder 
 4. The reply ends with one line: `<VERDICT> | score <n> | ladder: <next step or none> | manipulation <m> | gaps <g> | top lens <name>`.
 5. A report and decision log follow, and a person makes the install decision.
 
-Configuration lives in `data/patterns.json`: severity weights, thresholds (low up to 20, block above 50, executable multiplier 1.3), file limits, and the rule list. Rules are plain regular expressions without look-around or backreferences, so they also work with the Grep tool. Every rule is stored in several parts, joined with no separator, only so the rule file does not match itself.
+Configuration lives in `data/patterns.json`: severity weights, thresholds (low up to 20, block above 50, executable multiplier 1.3), file limits, and the rule list. Rules are plain regular expressions without look-around or backreferences, so they also work with the Grep tool. Every rule is stored as a list of parts; join them with no separator to get the regular expression. Some rules are split into several parts only so the rule file does not match itself.
 
 ## Worked example
 
