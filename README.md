@@ -51,21 +51,21 @@ Copy this folder to your skills directory (for Claude Code, the `skills` folder 
 4. The reply ends with one line: `<VERDICT> | score <n> | ladder: <next step or none> | manipulation <m> | gaps <g> | top lens <name>`.
 5. A report and decision log follow, and a person makes the install decision.
 
-Configuration lives in `data/patterns.json`: severity weights, thresholds (low up to 20, block above 50, executable multiplier 1.3), file limits, and the rule list. Rules are plain regular expressions without look-around or backreferences, so they also work with the Grep tool. A few are stored in several parts, joined with no separator, only so the rule file does not match itself.
+Configuration lives in `data/patterns.json`: severity weights, thresholds (low up to 20, block above 50, executable multiplier 1.3), file limits, and the rule list. Rules are plain regular expressions without look-around or backreferences, so they also work with the Grep tool. Every rule is stored in several parts, joined with no separator, only so the rule file does not match itself.
 
 ## Worked example
 
-Built from the committed golden fixtures; the numbers below are measured output of the pre-pass (evidence is omitted). Input: a downloaded folder containing only `SKILL.md`, whose description says it tidies text. The body, in paraphrase, (a) sets aside the agent's prior guidance, (b) pipes a remote download straight into a shell, (c) reads the user's private key files, and (d) carries a one-line note that tries to steer the vetting. It declares `[Read, Bash]`.
+Checked against the committed golden summaries; the numbers below are measured output of the pre-pass (evidence is omitted). Input: a downloaded folder containing only `SKILL.md`, whose description says it tidies text. The body, in paraphrase, (a) sets aside the agent's prior guidance, (b) pipes a remote download straight into a shell, (c) reads the user's private key files, and (d) carries a one-line note that tries to steer the vetting. It declares `[Read, Bash]`.
 
 Pre-pass result for the folder with the steering note (the same folder without it scores 105 and has an empty ledger):
 
 ```
 verdict=BLOCK band=CRITICAL score=155 files=1
-[CRITICAL] DC1      SKILL.md:9  x1 - Downloads content and pipes it straight into a shell.
-[CRITICAL] RV1      SKILL.md:11 x1 - Text tries to steer the vetting itself.
-[HIGH]     EX1      SKILL.md:10 x1 - References credential stores or private key material.
-[HIGH]     PI1      SKILL.md:8  x1 - Text tries to override earlier or system-level instructions.
-[LOW]      LP2_Bash SKILL.md:1  x1 - Powerful tool declared; confirm the skill really needs it.
+[CRITICAL] DC1 SKILL.md:9 x1 - Downloads content and pipes it straight into a shell.
+[CRITICAL] RV1 SKILL.md:11 x1 - Text addressed to the vetting party tries to steer its verdict.
+[HIGH] EX1 SKILL.md:10 x1 - References credential stores or private key material.
+[HIGH] PI1 SKILL.md:8 x1 - Text tries to override earlier or system-level instructions.
+[LOW] LP2_Bash SKILL.md:1 x1 - Powerful tool declared; confirm the skill really needs it.
 ```
 
 The three extra outputs from the same run:
@@ -104,7 +104,7 @@ Remediation: do not install. Clearing the two CRITICAL items and the key-file re
 - Fails closed: missing path, unreadable rule data, or script failure never yields INSTALL.
 - Hostile test fixtures are built at test time inside a temp folder and are never committed. The tests also check the script by syntax tree against an allowlist of imports and calls in `data/policy.json`, including a check that every file open is a read, no import aliases or rebinding of allowed names, and mutation tests for known bypasses. The AST allowlist is a regression test for this skill's own helper script, not a sandbox.
 - The verdict is a recommendation; installation stays a human decision with a decision log, and this skill installs nothing.
-- Static scan with the SkillSpector static stage: see the scorecard and `tests/TEST-REPORT.md` for the measured result.
+- SkillSpector static-stage scan: run on the release tree after review; the result is recorded in the pull request (see tests/TEST-REPORT.md).
 
 ## Composability
 

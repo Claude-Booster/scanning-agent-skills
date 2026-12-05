@@ -1098,10 +1098,10 @@ class TestWording(unittest.TestCase):
     def test_summary_line_shape(self):
         shape = (r"^(INSTALL|REVIEW|BLOCK) \| score \d+ \| ladder: .+ \| manipulation \d+ \| gaps \d+"
                  r" \| top lens .+$")
-        samples = ("INSTALL | score 6 | ladder: none | manipulation 0 | gaps 0 | top lens none",
-                   "BLOCK | score 155 | ladder: REVIEW via DC1@SKILL.md | manipulation 1 | gaps 0 | top lens intent")
-        for line in samples:
-            self.assertRegex(line, shape)
+        with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as fh:
+            m = re.search(r"(?m)^Summary: (.+)$", fh.read())
+        self.assertIsNotNone(m)
+        self.assertRegex(m.group(1), shape)
         # The documented template line carries the same fields in the same order.
         self.assertIn("<VERDICT> | score <n> | ladder: <next step or none> | manipulation <m> | gaps <g>"
                       " | top lens <name>", self.body)

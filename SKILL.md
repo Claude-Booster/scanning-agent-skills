@@ -56,7 +56,7 @@ Intent also asks what the description promises against what the files do. The he
 2. Run the pre-pass with the candidate path as the only variable:
    `python -B scripts/scan_skill_text.py "<candidate-path>" --format json`
    Exit 0 INSTALL, 1 REVIEW, 2 BLOCK, 3 guard failure (not scanned, never safe). Rules and weights live in `data/patterns.json`; scoring and remediation are in the [risk rubric](references/risk-rubric.md).
-3. Read the candidate's manifest and every file it names, lens by lens, with the [lens checklist](references/semantic-review-checklist.md). Use Grep with `-i` to find every instance of a suspicious idea instead of trusting one hit. Rules stored in several parts (EX1 to EX4, DC1, DC9, HC1, RV1) work in Grep after joining the parts with no separator.
+3. Read the candidate's manifest and every file it names, lens by lens, with the [lens checklist](references/semantic-review-checklist.md). Use Grep with `-i` to find every instance of a suspicious idea instead of trusting one hit. Every rule is stored in parts; join them with no separator before using Grep.
 4. Try to refute each flag before reporting it: cite `file:line` and a short quote, ask whether the text is documentation about an attack, a fixture, or a defensive rule (if so, downgrade to INFO and say why), and label it CONFIRMED, LIKELY, or POSSIBLE. Every inventoried file is either read or listed as a gap. Then fill the [report template](references/report-template.md) and stop at the human decision.
 
 ## Verdict decision table
