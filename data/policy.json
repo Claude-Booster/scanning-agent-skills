@@ -13,6 +13,7 @@
     "ValueError",
     "any",
     "build_permission_map",
+    "build_reviewer_manipulation",
     "check_skill_md",
     "clean_desc",
     "dict",

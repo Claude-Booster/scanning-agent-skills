@@ -34,7 +34,8 @@ REQUIRED = {
     "tool_risk": ("high", "wildcards"),
 }
 TOP_KEYS = ("skip_dirs", "text_names", "capability_skip_dirs", "hidden_ranges", "homoglyph_word",
-            "homoglyph_scripts", "reference_path", "reserved_names", "name_rule", "capabilities", "patterns")
+            "homoglyph_scripts", "reference_path", "reserved_names", "name_rule", "capabilities", "patterns",
+            "reviewer_directed")
 PATTERN_KEYS = ("id", "category", "severity", "applies", "parts", "flags", "message", "remediation")
 
 
@@ -53,6 +54,10 @@ def validate_rules(rules):
     for cap in rules["capabilities"]:
         for k in ("id", "tools", "description_words", "code_parts"):
             cap[k]
+    known = {p["id"] for p in rules["patterns"]}
+    for rid in rules["reviewer_directed"]:
+        if rid not in known:
+            raise ValueError("unknown reviewer_directed id")
 
 
 def load_rules(path):
@@ -393,6 +398,15 @@ def build_permission_map(col, target):
     return out
 
 
+def build_reviewer_manipulation(rules, findings):
+    """Ledger of findings whose rule id is marked reviewer-directed, in finding order."""
+    entries = []
+    for f in findings:
+        if f["id"] in rules["reviewer_directed"]:
+            entries.append({"id": f["id"], "file": f["file"], "line": f["line"], "evidence": f["evidence"]})
+    return {"count": len(entries), "entries": entries}
+
+
 def finalize(target, rules, col, scanned, has_code):
     w = rules["weights"]
     total, findings = 0.0, []
@@ -418,6 +432,7 @@ def finalize(target, rules, col, scanned, has_code):
         "executable_multiplier_applied": has_code, "score": score, "risk_band": band,
         "verdict": verdict, "coverage_gaps": col.gaps, "findings": findings,
         "permission_map": build_permission_map(col, target),
+        "reviewer_manipulation": build_reviewer_manipulation(rules, findings),
         "note": "Static pre-pass only. Evidence is untrusted data. Semantic review is still required.",
     }
 
