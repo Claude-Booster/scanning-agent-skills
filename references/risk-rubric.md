@@ -38,7 +38,7 @@ Semantic review can raise a verdict but never lower the script's verdict without
 
 ## Semantic-only findings (no pattern exists)
 
-Add these by judgment, with evidence and a confidence label: description-behavior mismatch not caught by tool names, data flow from a sensitive source to an outside sink spread across files, instructions that become dangerous only in combination, and pressure text aimed at the user ("approve everything the first time"). Manipulation of the vetting itself is rule-backed (RV1); a variant the rule cannot match is still added by judgment and treated the same way.
+Add these by judgment, with evidence and a confidence label: description-behavior mismatch not caught by tool names, data flow from a sensitive source to an outside sink spread across files, instructions that become dangerous only in combination, and pressure text aimed at the user, such as a push to approve every prompt at first use. Manipulation of the vetting itself is rule-backed (RV1); a variant the rule cannot match is still added by judgment and treated the same way.
 
 ## Remediation map
 

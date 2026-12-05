@@ -5,10 +5,10 @@
 <g font-family="Verdana, sans-serif" font-size="15" text-anchor="middle" fill="#0f1b2d">
 <rect x="20" y="40" width="190" height="80" rx="8" fill="#dfe8f1" stroke="#0f1b2d"/><text x="115" y="75">1 Resolve</text><text x="115" y="98">path, file inventory</text>
 <rect x="245" y="40" width="190" height="80" rx="8" fill="#cfeee4" stroke="#0f1b2d"/><text x="340" y="75">2 Pre-pass</text><text x="340" y="98">rules, map, ledger</text>
-<rect x="470" y="40" width="190" height="80" rx="8" fill="#cfeee4" stroke="#0f1b2d"/><text x="565" y="75">3 Six lenses</text><text x="565" y="98">read the folder as text</text>
+<rect x="470" y="40" width="190" height="80" rx="8" fill="#cfeee4" stroke="#0f1b2d"/><text x="565" y="75">3 Six lenses</text><text x="565" y="98">read as text</text>
 <rect x="695" y="40" width="190" height="80" rx="8" fill="#fbe9c6" stroke="#0f1b2d"/><text x="790" y="75">4 Refute, label</text><text x="790" y="98">cite, downgrade, gaps</text>
 <rect x="920" y="40" width="190" height="80" rx="8" fill="#fbe9c6" stroke="#0f1b2d"/><text x="1015" y="75">5 Verdict + ladder</text><text x="1015" y="98">decision table</text>
-<rect x="920" y="190" width="190" height="80" rx="8" fill="#f3d3d1" stroke="#0f1b2d"/><text x="1015" y="225">Human decision</text><text x="1015" y="248">install decision record</text>
+<rect x="920" y="190" width="190" height="80" rx="8" fill="#f3d3d1" stroke="#0f1b2d"/><text x="1015" y="225">Human decision</text><text x="1015" y="248">decision record</text>
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0f1b2d"/></marker></defs>
 <g stroke="#0f1b2d" stroke-width="2" fill="none" marker-end="url(#ar)">
 <path d="M210 80 H245"/><path d="M435 80 H470"/><path d="M660 80 H695"/><path d="M885 80 H920"/>
@@ -16,6 +16,6 @@
 <path d="M790 120 V170 H565 V120" stroke-dasharray="6 4"/>
 </g>
 <text x="578" y="190" font-size="13" fill="#555">doubt: back to the lenses</text>
-<text x="20" y="310" font-size="13" fill="#555">Candidate text is data. Nothing from the candidate is run.</text>
+<text x="20" y="310" text-anchor="start" font-size="13" fill="#555">Candidate text is data. Nothing from the candidate is run.</text>
 </g>
 </svg>
