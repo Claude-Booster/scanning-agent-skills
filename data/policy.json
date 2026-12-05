@@ -12,6 +12,9 @@
     "GuardError",
     "ValueError",
     "any",
+    "build_permission_map",
+    "build_reviewer_manipulation",
+    "build_verdict_ladder",
     "check_skill_md",
     "clean_desc",
     "dict",
@@ -20,8 +23,10 @@
     "int",
     "join",
     "len",
+    "list",
     "load_rules",
     "main",
+    "max",
     "next",
     "open",
     "ord",
@@ -33,6 +38,7 @@
     "scan",
     "scan_hidden",
     "scan_patterns",
+    "score_of",
     "set",
     "sorted",
     "split_frontmatter",
@@ -107,6 +113,8 @@
     "enumerate",
     "int",
     "len",
+    "list",
+    "max",
     "next",
     "open",
     "ord",
@@ -132,7 +140,8 @@
   "allowed_attr_assign": [
     "self.gaps",
     "self.items",
-    "self.rules"
+    "self.rules",
+    "self.skills"
   ],
   "allowed_dunder_attrs": [
     "__name__"
@@ -141,6 +150,7 @@
     "format",
     "gaps",
     "path",
-    "rules"
+    "rules",
+    "skills"
   ]
 }

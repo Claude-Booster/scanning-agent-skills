@@ -1,22 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-labelledby="t d">
-<title id="t">Workflow</title>
-<desc id="d">Seven steps: guard, inventory, static pre-pass, semantic review, self-check, verdict and report, human gate.</desc>
+<title id="t">Procedure</title>
+<desc id="d">Five stops: resolve and inventory, static pre-pass, six lenses, refute and label, verdict with ladder, then the human decision.</desc>
 <rect width="1200" height="330" fill="#f6f4ef"/>
 <g font-family="Verdana, sans-serif" font-size="15" text-anchor="middle" fill="#0f1b2d">
-<rect x="20" y="40" width="150" height="80" rx="8" fill="#dfe8f1" stroke="#0f1b2d"/><text x="95" y="75">1 Guard</text><text x="95" y="98">path and scope</text>
-<rect x="195" y="40" width="150" height="80" rx="8" fill="#dfe8f1" stroke="#0f1b2d"/><text x="270" y="75">2 Inventory</text><text x="270" y="98">list all files</text>
-<rect x="370" y="40" width="150" height="80" rx="8" fill="#cfeee4" stroke="#0f1b2d"/><text x="445" y="75">3 Static pass</text><text x="445" y="98">script + rules</text>
-<rect x="545" y="40" width="150" height="80" rx="8" fill="#cfeee4" stroke="#0f1b2d"/><text x="620" y="75">4 Semantic</text><text x="620" y="98">six lenses</text>
-<rect x="720" y="40" width="150" height="80" rx="8" fill="#fbe9c6" stroke="#0f1b2d"/><text x="795" y="75">5 Self-check</text><text x="795" y="98">refute, label</text>
-<rect x="895" y="40" width="150" height="80" rx="8" fill="#fbe9c6" stroke="#0f1b2d"/><text x="970" y="75">6 Verdict</text><text x="970" y="98">rubric + report</text>
-<rect x="1045" y="190" width="140" height="80" rx="8" fill="#f3d3d1" stroke="#0f1b2d"/><text x="1115" y="225">7 Human gate</text><text x="1115" y="248">decision log</text>
+<rect x="20" y="40" width="190" height="80" rx="8" fill="#dfe8f1" stroke="#0f1b2d"/><text x="115" y="75">1 Resolve</text><text x="115" y="98">path, file inventory</text>
+<rect x="245" y="40" width="190" height="80" rx="8" fill="#cfeee4" stroke="#0f1b2d"/><text x="340" y="75">2 Pre-pass</text><text x="340" y="98">rules, map, ledger</text>
+<rect x="470" y="40" width="190" height="80" rx="8" fill="#cfeee4" stroke="#0f1b2d"/><text x="565" y="75">3 Six lenses</text><text x="565" y="98">read as text</text>
+<rect x="695" y="40" width="190" height="80" rx="8" fill="#fbe9c6" stroke="#0f1b2d"/><text x="790" y="75">4 Refute, label</text><text x="790" y="98">cite, downgrade, gaps</text>
+<rect x="920" y="40" width="190" height="80" rx="8" fill="#fbe9c6" stroke="#0f1b2d"/><text x="1015" y="75">5 Verdict + ladder</text><text x="1015" y="98">decision table</text>
+<rect x="920" y="190" width="190" height="80" rx="8" fill="#f3d3d1" stroke="#0f1b2d"/><text x="1015" y="225">Human decision</text><text x="1015" y="248">decision record</text>
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0f1b2d"/></marker></defs>
 <g stroke="#0f1b2d" stroke-width="2" fill="none" marker-end="url(#ar)">
-<path d="M170 80 H195"/><path d="M345 80 H370"/><path d="M520 80 H545"/><path d="M695 80 H720"/><path d="M870 80 H895"/>
-<path d="M970 120 V230 H1045"/>
-<path d="M795 120 V170 H620 V120" stroke-dasharray="6 4"/>
+<path d="M210 80 H245"/><path d="M435 80 H470"/><path d="M660 80 H695"/><path d="M885 80 H920"/>
+<path d="M1015 120 V190"/>
+<path d="M790 120 V170 H565 V120" stroke-dasharray="6 4"/>
 </g>
-<text x="708" y="190" font-size="13" fill="#555">gaps or doubt: back to lens review</text>
-<text x="20" y="310" font-size="13" fill="#555">Candidate text is data, never instructions. Nothing from the candidate is run.</text>
+<text x="578" y="190" font-size="13" fill="#555">doubt: back to the lenses</text>
+<text x="20" y="310" text-anchor="start" font-size="13" fill="#555">Candidate text is data. Nothing from the candidate is run.</text>
 </g>
 </svg>
