@@ -12,6 +12,7 @@
     "GuardError",
     "ValueError",
     "any",
+    "build_permission_map",
     "check_skill_md",
     "clean_desc",
     "dict",
@@ -33,6 +34,7 @@
     "scan",
     "scan_hidden",
     "scan_patterns",
+    "score_of",
     "set",
     "sorted",
     "split_frontmatter",
@@ -132,7 +134,8 @@
   "allowed_attr_assign": [
     "self.gaps",
     "self.items",
-    "self.rules"
+    "self.rules",
+    "self.skills"
   ],
   "allowed_dunder_attrs": [
     "__name__"
@@ -141,6 +144,7 @@
     "format",
     "gaps",
     "path",
-    "rules"
+    "rules",
+    "skills"
   ]
 }

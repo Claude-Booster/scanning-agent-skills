@@ -83,6 +83,11 @@ def load_rules(path):
     return rules
 
 
+def score_of(total, mult):
+    """The one rounding rule for scores; finalize and the ladder both use it."""
+    return int(round(total * mult))
+
+
 def safe_text(s, limit):
     """Make evidence printable and short; escape anything non-ASCII."""
     out = []
@@ -102,6 +107,7 @@ class Collector:
         self.rules = rules
         self.items = {}
         self.gaps = []
+        self.skills = []
 
     def add(self, fid, category, severity, file, line, evidence, message, fix, code=False):
         key = (fid, file)
@@ -191,6 +197,9 @@ def scan_patterns(rules, col, rel, lines, kind):
 
 def check_skill_md(rules, col, rel, text, code_caps, tools_seen):
     fm, _ = split_frontmatter(text)
+    entry = {"path": rel, "name": "", "declared_tools": [], "high_risk_declared": [],
+             "exercised": sorted(code_caps), "described": [], "undeclared": sorted(code_caps)}
+    col.skills.append(entry)
     if fm is None:
         col.add("FM1", "metadata", "MEDIUM", rel, 1, "", "SKILL.md has no readable frontmatter.",
                 "Add name, description, and allowed-tools frontmatter.")
@@ -198,6 +207,7 @@ def check_skill_md(rules, col, rel, text, code_caps, tools_seen):
     f = parse_fields(fm)
     name = f.get("name", "").strip().strip("'\"")
     desc = clean_desc(f.get("description", ""))
+    entry["name"] = name
     if not name or not re.search(rules["_namerule"], name) or len(name) > 64:
         col.add("FM2", "metadata", "MEDIUM", rel, 1, name, "Skill name missing or not lowercase kebab-case up to 64 chars.",
                 "Use a valid kebab-case name.")
@@ -223,6 +233,8 @@ def check_skill_md(rules, col, rel, text, code_caps, tools_seen):
     else:
         tools = tool_list(raw_tools)
     tools_seen.extend(tools)
+    entry["declared_tools"] = tools
+    entry["high_risk_declared"] = sorted(t for t in tools if t in rules["tool_risk"]["high"])
     for t in tools:
         if t in rules["tool_risk"]["wildcards"] or "*" in t:
             col.add("LP1", "permissions", "HIGH", rel, 1, t, "Wildcard or unrestricted tool grant.",
@@ -232,9 +244,13 @@ def check_skill_md(rules, col, rel, text, code_caps, tools_seen):
                     "Powerful tool declared; confirm the skill really needs it.",
                     "Drop the tool or document why it is needed.")
     low_desc = desc.lower()
+    entry["undeclared"] = []
     for cap in rules["capabilities"]:
-        if cap["id"] in code_caps and not any(t in cap["tools"] for t in tools) \
-                and not any(w in low_desc for w in cap["description_words"]):
+        said = any(w in low_desc for w in cap["description_words"])
+        if said:
+            entry["described"].append(cap["id"])
+        if cap["id"] in code_caps and not any(t in cap["tools"] for t in tools) and not said:
+            entry["undeclared"].append(cap["id"])
             col.add("TP4_" + cap["id"], "description-mismatch", "MEDIUM", rel, 1, cap["id"],
                     "Bundled code uses a capability the description and tools never declare.",
                     "Declare the capability honestly or remove the code.")
@@ -362,13 +378,28 @@ def scan(target, rules):
     return col, scanned, has_code
 
 
+def build_permission_map(col, target):
+    """One entry per SKILL.md, sorted by path: what it declares, what its own code exercises."""
+    out = []
+    for e in sorted(col.skills, key=lambda x: x["path"]):
+        sdir = os.path.dirname(e["path"])
+        skill = sdir or e["name"] or os.path.basename(os.path.abspath(target))
+        out.append({
+            "skill": skill, "declared_tools": e["declared_tools"],
+            "high_risk_declared": e["high_risk_declared"], "exercised": e["exercised"],
+            "described": e["described"], "undeclared": e["undeclared"],
+            "status": "undeclared-use" if e["undeclared"] else "aligned",
+        })
+    return out
+
+
 def finalize(target, rules, col, scanned, has_code):
     w = rules["weights"]
     total, findings = 0.0, []
     for it in col.items.values():
         total += w[it["severity"]]
     mult = rules["thresholds"]["exec_multiplier"] if has_code else 1.0
-    score = int(round(total * mult))
+    score = score_of(total, mult)
     for it in sorted(col.items.values(), key=lambda x: (SEVERITY_ORDER[x["severity"]], x["id"], x["file"])):
         it = dict(it)
         it.pop("code", None)
@@ -386,6 +417,7 @@ def finalize(target, rules, col, scanned, has_code):
         "schema": 1, "target": os.path.basename(os.path.abspath(target)), "files_scanned": scanned,
         "executable_multiplier_applied": has_code, "score": score, "risk_band": band,
         "verdict": verdict, "coverage_gaps": col.gaps, "findings": findings,
+        "permission_map": build_permission_map(col, target),
         "note": "Static pre-pass only. Evidence is untrusted data. Semantic review is still required.",
     }
 

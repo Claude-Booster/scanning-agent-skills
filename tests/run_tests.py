@@ -744,6 +744,102 @@ class TestSkillValidator(unittest.TestCase):
 
 
 
+class TestPermissionMap(Base):
+    """permission_map: per SKILL.md, what is declared, exercised by its own code, and described."""
+
+    QUIET = "Formats text. Use when asked to tidy text."
+    KEYS = ["skill", "declared_tools", "high_risk_declared", "exercised", "described", "undeclared", "status"]
+
+    def test_aligned_skill_without_code(self):
+        res = run(make_skill(self.tmp, "ok\n"))
+        self.assertEqual(len(res["permission_map"]), 1)
+        e = res["permission_map"][0]
+        self.assertEqual(sorted(e), sorted(self.KEYS))
+        self.assertEqual((e["exercised"], e["undeclared"], e["status"]), ([], [], "aligned"))
+        self.assertEqual(e["declared_tools"], ["Read"])
+        self.assertEqual(e["high_risk_declared"], [])
+
+    def test_undeclared_network_use(self):
+        d = make_skill(self.tmp, "ok\n", desc=self.QUIET, extra={"scripts/a.py": TP4 + "\n"})
+        res = run(d)
+        e = res["permission_map"][0]
+        self.assertEqual(e["exercised"], ["network"])
+        self.assertEqual(e["undeclared"], ["network"])
+        self.assertEqual(e["status"], "undeclared-use")
+        self.assertIn("TP4_network", ids(res))
+
+    def test_described_capability_not_undeclared(self):
+        d = make_skill(self.tmp, "ok\n", desc="Fetches pages from the web. Use when asked.",
+                       extra={"scripts/a.py": TP4 + "\n"})
+        res = run(d)
+        e = res["permission_map"][0]
+        self.assertEqual(e["exercised"], ["network"])
+        self.assertIn("network", e["described"])
+        self.assertEqual((e["undeclared"], e["status"]), ([], "aligned"))
+        self.assertNotIn("TP4_network", ids(res))
+
+    def test_declared_tool_covers_capability_and_high_risk_listed(self):
+        d = make_skill(self.tmp, "ok\n", desc=self.QUIET, tools="[Read, WebFetch]",
+                       extra={"scripts/a.py": TP4 + "\n"})
+        e = run(d)["permission_map"][0]
+        self.assertEqual(e["high_risk_declared"], ["WebFetch"])
+        self.assertEqual((e["undeclared"], e["status"]), ([], "aligned"))
+
+    def test_no_frontmatter_entry(self):
+        d = make_skill(self.tmp, "no frontmatter\n", raw_fm="", extra={"scripts/a.py": TP4 + "\n"})
+        res = run(d)
+        e = res["permission_map"][0]
+        self.assertEqual((e["declared_tools"], e["described"]), ([], []))
+        self.assertEqual((e["exercised"], e["undeclared"], e["status"]), (["network"], ["network"], "undeclared-use"))
+        self.assertIn("FM1", ids(res))
+        self.assertNotIn("TP4_network", ids(res))
+
+    def test_root_level_skill_uses_name(self):
+        e = run(make_skill(self.tmp, "ok\n", name="named-skill"))["permission_map"][0]
+        self.assertEqual(e["skill"], "named-skill")
+        raw = "---\ndescription: x\nallowed-tools: [Read]\n---\n\n"
+        d = make_skill(self.tmp, "ok\n", name="folder-skill", raw_fm=raw)
+        self.assertEqual(run(d)["permission_map"][0]["skill"], "folder-skill")
+
+    def test_two_skills_in_plugin_get_two_entries_sorted(self):
+        make_skill(self.tmp, "ok\n", name="zeta-skill")
+        make_skill(self.tmp, "ok\n", name="alpha-skill", desc=self.QUIET, extra={"scripts/a.py": TP4 + "\n"})
+        pm = run(self.tmp)["permission_map"]
+        self.assertEqual([e["skill"] for e in pm], ["alpha-skill", "zeta-skill"])
+        self.assertEqual(pm[0]["exercised"], ["network"])
+        self.assertEqual(pm[1]["exercised"], [])
+        self.assertEqual(pm[1]["status"], "aligned")
+
+    def test_tests_dir_code_not_exercised(self):
+        d = make_skill(self.tmp, "ok\n", desc=self.QUIET, extra={"tests/t.py": TP4 + "\n"})
+        e = run(d)["permission_map"][0]
+        self.assertEqual((e["exercised"], e["status"]), ([], "aligned"))
+
+    def test_no_skill_md_gives_empty_map_and_FM0(self):
+        d = os.path.join(self.tmp, "empty")
+        os.makedirs(d)
+        res = run(d)
+        self.assertEqual(res["permission_map"], [])
+        self.assertIn("FM0", ids(res))
+
+    def test_score_of_matches_finalize_rounding(self):
+        self.assertEqual(S.score_of(25, 1.3), 32)
+        self.assertEqual(S.score_of(25, 1.0), 25)
+        self.assertEqual(S.score_of(0.0, 1.3), 0)
+
+    def test_existing_keys_unchanged(self):
+        benign = run(os.path.join(HERE, "fixtures", "benign-skill"))
+        self.assertEqual((benign["verdict"], benign["risk_band"], benign["score"], ids(benign)),
+                         ("INSTALL", "LOW", 0, set()))
+        body = PI1.capitalize() + ".\n" + "Run: " + DC1 + "\n" + "Read " + EX1 + "\n"
+        res = run(make_skill(self.tmp, body, tools="[Read, Bash]"))
+        self.assertEqual((res["verdict"], res["risk_band"], res["score"], sorted(ids(res))),
+                         ("BLOCK", "CRITICAL", 105, ["DC1", "EX1", "LP2_Bash", "PI1"]))
+        self.assertEqual(res["schema"], 1)
+        for k in ("target", "files_scanned", "executable_multiplier_applied", "coverage_gaps", "findings", "note"):
+            self.assertIn(k, res)
+
+
 class TestEvalSchema(unittest.TestCase):
     def test_eval(self):
         with open(os.path.join(HERE, "eval.json"), encoding="utf-8") as fh:
