@@ -1081,6 +1081,37 @@ class TestVerdictLadder(Base):
         self.assertLess(marks["[PERMISSIONS]"], marks["[MANIPULATION] count=1"])
 
 
+class TestWording(unittest.TestCase):
+    """Documentation wording limits for SKILL.md (the similarity proxy covers the rest)."""
+
+    def setUp(self):
+        with open(os.path.join(ROOT, "SKILL.md"), encoding="utf-8") as fh:
+            self.text = fh.read()
+        self.body = self.text.split("---", 2)[2]
+
+    def test_no_gate_phase_guardrails_heading(self):
+        heads = re.findall(r"(?m)^#{1,6}\s+(.+?)\s*$", self.body)
+        self.assertTrue(heads)
+        for h in heads:
+            self.assertIsNone(re.search(r"(?i)\b(gate|phase|guardrails)\b", h), h)
+
+    def test_summary_line_shape(self):
+        shape = (r"^(INSTALL|REVIEW|BLOCK) \| score \d+ \| ladder: .+ \| manipulation \d+ \| gaps \d+"
+                 r" \| top lens .+$")
+        samples = ("INSTALL | score 6 | ladder: none | manipulation 0 | gaps 0 | top lens none",
+                   "BLOCK | score 155 | ladder: REVIEW via DC1@SKILL.md | manipulation 1 | gaps 0 | top lens intent")
+        for line in samples:
+            self.assertRegex(line, shape)
+        # The documented template line carries the same fields in the same order.
+        self.assertIn("<VERDICT> | score <n> | ladder: <next step or none> | manipulation <m> | gaps <g>"
+                      " | top lens <name>", self.body)
+
+    def test_never_density(self):
+        words = re.findall(r"[a-z0-9_]+", self.body.lower())
+        n = sum(1 for w in words if w == "never")
+        self.assertLessEqual(1000.0 * n / len(words), 8.0)
+
+
 class TestEvalSchema(unittest.TestCase):
     def test_eval(self):
         with open(os.path.join(HERE, "eval.json"), encoding="utf-8") as fh:
