@@ -5,7 +5,7 @@
 <rect x="0" y="236" width="1200" height="24" fill="#16a085"/>
 <text x="60" y="110" font-family="Georgia, serif" font-size="54" fill="#f4efe6">Scanning Agent Skills</text>
 <text x="60" y="160" font-family="Verdana, sans-serif" font-size="22" fill="#9fb3c8">Decide before it lands: verdict, permission map, ladder.</text>
-<text x="60" y="205" font-family="Verdana, sans-serif" font-size="16" fill="#16a085">Skill Supply-Chain Security  |  Local-first  |  Nothing from the candidate is executed</text>
+<text x="60" y="205" font-family="Verdana, sans-serif" font-size="16" fill="#16a085">Agent Skill Vetting  |  Local-first  |  Nothing from the candidate is executed</text>
 <g font-family="Verdana, sans-serif" font-size="18" text-anchor="middle">
 <rect x="820" y="70" width="110" height="46" rx="6" fill="#1f8a5b"/><text x="875" y="100" fill="#ffffff">INSTALL</text>
 <rect x="945" y="70" width="110" height="46" rx="6" fill="#c98a12"/><text x="1000" y="100" fill="#ffffff">REVIEW</text>

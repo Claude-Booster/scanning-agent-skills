@@ -1106,6 +1106,18 @@ class TestWording(unittest.TestCase):
         self.assertIn("<VERDICT> | score <n> | ladder: <next step or none> | manipulation <m> | gaps <g>"
                       " | top lens <name>", self.body)
 
+    def test_distinct_vocabulary_stays_out_of_the_docs(self):
+        banned = (r"(?i)\b(findings?|evidence|gate|advisory|checkpoint)\b")
+        paths = [os.path.join(ROOT, "SKILL.md"), os.path.join(ROOT, "README.md")]
+        ref_dir = os.path.join(ROOT, "references")
+        paths += [os.path.join(ref_dir, fn) for fn in sorted(os.listdir(ref_dir)) if fn.endswith(".md")]
+        hits = []
+        for p in paths:
+            for n, line in enumerate(rd(p).splitlines(), 1):
+                for m in re.finditer(banned, line):
+                    hits.append("%s:%d %s" % (os.path.relpath(p, ROOT), n, m.group(0)))
+        self.assertEqual(hits, [])
+
     def test_never_density(self):
         words = re.findall(r"[a-z0-9_]+", self.body.lower())
         n = sum(1 for w in words if w == "never")
@@ -1126,6 +1138,9 @@ class TestEvalSchema(unittest.TestCase):
             for f in sc["files"]:
                 self.assertFalse(os.path.isabs(f))
                 self.assertTrue(os.path.exists(os.path.join(ROOT, f)), f)
+
+
+from test_compare_versions import TestDecisions, TestDecisionRules, TestGuards, TestOutputAndSafety  # noqa: E402,F401
 
 
 if __name__ == "__main__":
