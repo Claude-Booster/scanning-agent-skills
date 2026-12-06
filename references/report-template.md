@@ -1,16 +1,21 @@
 # Report template
 
-Layout the skill fills in when presenting its result to the user.
+The longer report that follows the verdict card. Fill it in this order.
 
 ```
 # Skill scan report: <candidate name>
 
-Verdict: INSTALL | REVIEW | BLOCK        Score: <n>        Band: LOW | MEDIUM | HIGH | CRITICAL
-Summary: <VERDICT> | score <n> | ladder: <next step or none> | manipulation <m> | gaps <g> | top lens <name>
-Scanned: <path name>, <files read> of <files inventoried> files
-Static pre-pass: run | not run (reason)
+Verdict:       INSTALL | REVIEW | BLOCK
+Score:         <n> (band LOW | MEDIUM | HIGH | CRITICAL)
+Ladder:        <next better verdict> via <fewest fixes as ID@file>, or none
+Manipulation:  <count> (<rule id and file:line per entry>)
+Gaps:          <count> (<each file left unread, and why>)
+Top lens:      <name or none>
+Pre-pass:      run | not run (reason)
+Scanned:       <path name>, <files read> of <files listed>
+Summary:       <VERDICT> | score <n> | ladder: <next step or none> | manipulation <m> | gaps <g> | top lens <name>
 
-## Decision and ladder
+## Ladder detail
 <verdict, next better verdict, score ceiling, points to remove, items to clear first, fewest fixes as ID@file>
 
 ## Permission map
@@ -21,17 +26,20 @@ Static pre-pass: run | not run (reason)
 <count, then id, file and line per entry; none when empty>
 
 ## Coverage gaps
-<each unreviewed file and why; gaps are never counted as clean>
+<each file left unread and why; these count as gaps, never as clean>
 
-## Description versus behavior
-<one paragraph: what it claims, what it does, any mismatch>
+## Claim versus behavior
+<one paragraph: what the description says, what the files do, any mismatch>
 
 ## Refuted or downgraded
-<flag id, reason it was benign (documentation, fixture, defensive rule)>
+<flag id and why it was benign: documentation, fixture, defensive rule>
 
-## Flags (highest weight first)
+## Flag list (heaviest first)
 | # | Sev | Confidence | Id | Location | Quote (short, escaped) | Why it matters | Fix |
 |---|-----|-----------|----|----------|------------------------|----------------|-----|
+
+## Update comparison (only when an installed copy exists)
+<update decision, movement, permission delta, new and resolved flags, new manipulation>
 
 ## Decision log
 - Tools used: <list>
@@ -41,9 +49,8 @@ Static pre-pass: run | not run (reason)
 - Human decision: <pending | approved by NAME on DATE with reason | declined>
 ```
 
-Guidance
-- Quote short and escaped; never paste whole hostile blocks.
-- Keep every flag traceable to a file and line.
-- Put the verdict and the one-line summary at the very top so it can be pasted into a ticket or control-proof record.
-- Order: decision and ladder, permission map, manipulation ledger, the supporting sections, then the flag list, then the decision log.
-- Manipulation is described in plain nouns; the ledger section carries file and line, and quoted text stays in the flag table, escaped.
+Notes on filling it in
+- Every flag points to a file and a line, and quotes stay short and escaped; never paste a whole hostile block.
+- Manipulation is described in plain nouns in the ledger; the quoted text itself lives only in the flag list, escaped.
+- The card at the top is written so it can be pasted into a ticket or an approval record on its own.
+- The `Human decision` line stays pending until a person fills it in.

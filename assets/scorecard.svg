@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="260" viewBox="0 0 900 260" role="img" aria-labelledby="t d">
 <title id="t">Scorecard</title>
-<desc id="d">125 tests run, 125 passed, 0 skipped; static scan result recorded in the pull request; self-scan verdict INSTALL, score 6.</desc>
+<desc id="d">165 tests run, 165 passed, 0 skipped; static scan result recorded in the pull request; self-scan verdict INSTALL, score 6.</desc>
 <rect width="900" height="260" fill="#f6f4ef"/>
 <g font-family="Verdana, sans-serif" fill="#0f1b2d" text-anchor="middle">
 <rect x="30" y="30" width="260" height="190" rx="10" fill="#cfeee4" stroke="#0f1b2d"/>
-<text x="160" y="110" font-size="64">125</text><text x="160" y="150" font-size="18">tests passed</text><text x="160" y="180" font-size="14">of 125 (0 skipped)</text>
+<text x="160" y="110" font-size="64">165</text><text x="160" y="150" font-size="18">tests passed</text><text x="160" y="180" font-size="14">of 165 (0 skipped)</text>
 <rect x="320" y="30" width="260" height="190" rx="10" fill="#cfeee4" stroke="#0f1b2d"/>
 <text x="450" y="110" font-size="40">in the PR</text><text x="450" y="150" font-size="18">static scan result</text><text x="450" y="180" font-size="14">run on the release tree</text>
 <rect x="610" y="30" width="260" height="190" rx="10" fill="#cfeee4" stroke="#0f1b2d"/>
